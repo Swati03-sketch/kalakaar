@@ -3,9 +3,9 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 
-import ArtistCard from './../components/marketplace/ArtistCard';
-import SearchBar from './../components/marketplace/SearchBar';
-import FilterSidebar from './../components/marketplace/FilterSidebar';
+import ArtistCard from '../../components/marketplace/ArtistCard';
+import SearchBar from '../../components/marketplace/SearchBar';
+import FilterSidebar from '../../components/marketplace/FilterSidebar';
 
 const sampleArtists = [
   {
