@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import useAuth from '../../context/useAuth';
 
 const links = [
   { label: 'Home', to: '/' },
@@ -12,6 +13,8 @@ const links = [
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const isLinkActive = (to) =>
     pathname === to || (to === '/seller/register' && pathname.startsWith('/seller'));
@@ -21,6 +24,11 @@ export default function Navbar() {
     }`;
 
   const closeMenu = () => setIsMenuOpen(false);
+  const handleLogout = () => {
+    logout();
+    closeMenu();
+    navigate('/');
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E5DDD2] bg-[#F7F3ED]/95 backdrop-blur">
@@ -48,19 +56,39 @@ export default function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-          <div className="hidden items-center gap-4 sm:flex">
-            <Link
-              to="/login"
-              className="rounded-full border border-transparent bg-transparent px-4 py-2.5 text-sm font-medium transition-colors hover:border-[#A46A4E] hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
-            >
-              Login
-            </Link>
-            <Link
-              to="/register"
-              className="rounded-full border border-[#A46A4E] bg-transparent px-5 py-3 text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
-            >
-              Sign up
-            </Link>
+          <div className="hidden items-center gap-3 sm:flex">
+            {user ? (
+              <>
+                <Link
+                  to="/profile"
+                  className="rounded-full border border-transparent bg-transparent px-4 py-2.5 text-sm font-medium transition-colors hover:border-[#A46A4E] hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full border border-[#A46A4E] bg-transparent px-5 py-3 text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-full border border-transparent bg-transparent px-4 py-2.5 text-sm font-medium transition-colors hover:border-[#A46A4E] hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-full border border-[#A46A4E] bg-transparent px-5 py-3 text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
           <button
             type="button"
@@ -93,22 +121,41 @@ export default function Navbar() {
                 {label}
               </Link>
             ))}
-            <div className="mt-3 flex gap-3 border-t border-[#E5DDD2] pt-4 sm:hidden">
-              <Link
-                to="/login"
-                onClick={closeMenu}
-                className="flex-1 rounded-full border border-[#A46A4E] bg-transparent px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                onClick={closeMenu}
-                className="flex-1 rounded-full border border-[#A46A4E] bg-transparent px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
-              >
-                Sign up
-              </Link>
-            </div>
+            {user ? (
+              <div className="mt-3 flex gap-3 border-t border-[#E5DDD2] pt-4 sm:hidden">
+                <Link
+                  to="/profile"
+                  onClick={closeMenu}
+                  className="flex-1 rounded-full border border-[#A46A4E] px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex-1 rounded-full border border-[#A46A4E] px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white"
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 flex gap-3 border-t border-[#E5DDD2] pt-4 sm:hidden">
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  className="flex-1 rounded-full border border-[#A46A4E] bg-transparent px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={closeMenu}
+                  className="flex-1 rounded-full border border-[#A46A4E] bg-transparent px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+                >
+                  Sign up
+                </Link>
+              </div>
+            )}
           </div>
         </nav>
       )}

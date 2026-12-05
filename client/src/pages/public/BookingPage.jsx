@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { artists } from '../../data/artists';
+import useAuth from '../../context/useAuth';
+import { saveBooking } from '../../data/bookings';
 
 function getTodayDate() {
   const today = new Date();
@@ -13,6 +15,7 @@ function getTodayDate() {
 
 export default function BookingPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const artist = artists.find(item => item.id === id);
   const [submitted, setSubmitted] = useState(false);
 
@@ -29,6 +32,21 @@ export default function BookingPage() {
 
   function handleSubmit(event) {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    saveBooking({
+      customerName: String(formData.get('name')).trim(),
+      customerPhone: String(formData.get('phone')).trim(),
+      customerEmail: String(formData.get('email')).trim().toLowerCase(),
+      address: String(formData.get('address')).trim(),
+      city: String(formData.get('city')).trim(),
+      postalCode: String(formData.get('postalCode')).trim(),
+      bookingDate: String(formData.get('bookingDate')),
+      notes: String(formData.get('notes')).trim(),
+      artistId: artist.id,
+      artistName: artist.name,
+      workTitle: artist.workTitle,
+      status: 'requested'
+    });
     setSubmitted(true);
   }
 
@@ -67,8 +85,14 @@ export default function BookingPage() {
             <div role="status" className="mt-7 rounded-xl border border-[#EAE3D9] bg-[#F7F3ED] p-5">
               <h3 className="font-medium">Your booking request is ready</h3>
               <p className="mt-2 text-sm leading-6 text-gray-600">
-                This is a frontend preview. The request has not been sent or saved because booking is not connected to a service yet.
+                Your request is saved in this browser for this demo. It has not been sent to the artist yet.
               </p>
+              <Link
+                to={user ? '/profile' : '/login'}
+                className="mt-4 inline-block text-sm font-medium text-[#A46A4E] hover:underline"
+              >
+                {user ? 'View my profile' : 'Log in to view your bookings'}
+              </Link>
               <Link to={`/artist/${artist.id}`} className="mt-4 inline-block text-sm font-medium text-[#A46A4E] hover:underline">
                 Return to artist
               </Link>
@@ -78,7 +102,7 @@ export default function BookingPage() {
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="text-sm font-medium" htmlFor="customer-name">
                   Full name
-                  <input id="customer-name" name="name" type="text" autoComplete="name" required className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none focus:border-[#A46A4E]" />
+                  <input id="customer-name" name="name" type="text" autoComplete="name" defaultValue={user?.name ?? ''} required className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none focus:border-[#A46A4E]" />
                 </label>
                 <label className="text-sm font-medium" htmlFor="customer-phone">
                   Phone number
@@ -88,7 +112,7 @@ export default function BookingPage() {
 
               <label className="block text-sm font-medium" htmlFor="customer-email">
                 Email address
-                <input id="customer-email" name="email" type="email" autoComplete="email" required className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none focus:border-[#A46A4E]" />
+                <input id="customer-email" name="email" type="email" autoComplete="email" defaultValue={user?.email ?? ''} required className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none focus:border-[#A46A4E]" />
               </label>
 
               <label className="block text-sm font-medium" htmlFor="customer-address">
