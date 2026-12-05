@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import useAuth from '../../context/useAuth';
 
 const authPaths = {
   customer: {
@@ -15,6 +16,8 @@ const authPaths = {
 
 export default function AuthPage({ mode, audience }) {
   const [notice, setNotice] = useState('');
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
   const isSignup = mode === 'signup';
   const isArtist = audience === 'artist';
   const audienceName = isArtist ? 'artist' : 'customer';
@@ -22,7 +25,17 @@ export default function AuthPage({ mode, audience }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    setNotice('Authentication is not connected yet. Your information was not submitted.');
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get('email')).trim().toLowerCase();
+    const name = isSignup
+      ? String(formData.get('name')).trim()
+      : email.split('@')[0].replace(/[._-]/g, ' ');
+    login({ name, email, audience });
+    navigate('/profile');
+  }
+
+  if (user) {
+    return <Navigate to="/profile" replace />;
   }
 
   return (
@@ -150,6 +163,10 @@ export default function AuthPage({ mode, audience }) {
               </div>
             )}
 
+            <p className="text-xs leading-5 text-gray-500">
+              Demo mode: use any valid email and a password of at least 8 characters.
+            </p>
+
             {notice && (
               <p role="status" className="rounded-lg bg-[#F7F3ED] p-3 text-sm text-gray-600">
                 {notice}
@@ -158,7 +175,7 @@ export default function AuthPage({ mode, audience }) {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#A46A4E] px-5 py-3.5 text-sm font-medium text-white transition hover:bg-[#8E573D]"
+              className="w-full rounded-xl border border-[#A46A4E] bg-transparent px-5 py-4 text-sm font-semibold text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
             >
               {isSignup ? 'Create account' : 'Log in'}
             </button>

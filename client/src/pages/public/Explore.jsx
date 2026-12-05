@@ -1,74 +1,12 @@
 
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 
 import ArtistCard from '../../components/marketplace/ArtistCard';
 import SearchBar from '../../components/marketplace/SearchBar';
 import FilterSidebar from '../../components/marketplace/FilterSidebar';
-
-const sampleArtists = [
-  {
-    id: 'artist1',
-    name: 'The Henna Studio',
-    category: 'Mehendi',
-    speciality: 'Bridal & Arabic Mehendi',
-    location: 'Jaipur',
-    price: 2500,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1604608672516-1f5a4c1a6f6a?w=700'
-  },
-  {
-    id: 'artist2',
-    name: 'Creative Canvas',
-    category: 'Painting',
-    speciality: 'Canvas & Custom Paintings',
-    location: 'Jaipur',
-    price: 1800,
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700'
-  },
-  {
-    id: 'artist3',
-    name: 'Ink Stories',
-    category: 'Tattoo',
-    speciality: 'Minimal & Custom Tattoos',
-    location: 'Delhi',
-    price: 1200,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1565058379802-bbe93b2f703a?w=700'
-  },
-  {
-    id: 'artist4',
-    name: 'Sketchbook Studio',
-    category: 'Sketching',
-    speciality: 'Portrait & Charcoal Sketches',
-    location: 'Jaipur',
-    price: 900,
-    rating: 4.6,
-    image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700'
-  },
-  {
-    id: 'artist5',
-    name: 'Frame & Focus',
-    category: 'Photography',
-    speciality: 'Wedding & Event Photography',
-    location: 'Mumbai',
-    price: 5000,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=700'
-  },
-  {
-    id: 'artist6',
-    name: 'Rhythm Events',
-    category: 'DJ & Music',
-    speciality: 'Wedding & Party DJ',
-    location: 'Jaipur',
-    price: 7000,
-    rating: 4.5,
-    image: 'https://images.unsplash.com/photo-1571266028243-d220c9c3b7e5?w=700'
-  }
-];
+import Navbar from '../../components/marketplace/Navbar';
+import { artists } from '../../data/artists';
 
 export default function Explore() {
   const [search, setSearch] = useState('');
@@ -88,7 +26,7 @@ export default function Explore() {
   };
 
   const filteredArtists = useMemo(() => {
-    let result = sampleArtists.filter(artist => {
+    let result = artists.filter(artist => {
       const matchesSearch =
         `${artist.name} ${artist.speciality} ${artist.category}`
           .toLowerCase()
@@ -130,24 +68,7 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-[#F7F3ED] text-[#292621]">
-
-      {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 md:px-16 py-6">
-        <Link to="/" className="font-serif text-3xl font-bold">
-          kalakaar<span className="text-[#A46A4E]">.</span>
-        </Link>
-
-        <div className="hidden md:flex items-center gap-8 text-sm">
-          <Link to="/">Home</Link>
-          <Link to="/explore" className="text-[#A46A4E]">Explore Artists</Link>
-          <Link to="/categories">Categories</Link>
-          <Link to="/seller/register">Become a Seller</Link>
-        </div>
-
-        <Link to="/login" className="text-sm">
-          Login
-        </Link>
-      </nav>
+      <Navbar />
 
       {/* Page heading */}
       <section className="px-6 md:px-16 pt-10 pb-12">

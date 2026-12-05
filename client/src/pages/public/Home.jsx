@@ -4,6 +4,8 @@ import {
   Search, MapPin, ArrowRight, Palette,
   Camera, Music2, Sparkles, PenTool
 } from 'lucide-react';
+import { artists } from '../../data/artists';
+import Navbar from '../../components/marketplace/Navbar';
 
 const categories = [
   { name: 'Mehendi Artists', icon: Sparkles },
@@ -13,59 +15,10 @@ const categories = [
   { name: 'DJs & Music', icon: Music2 },
 ];
 
-const artists = [
-  {
-    name: 'Creative Studio',
-    category: 'Painting & Custom Art',
-    location: 'Jaipur',
-    rating: '4.9',
-    image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700'
-  },
-  {
-    name: 'Artistry by Design',
-    category: 'Professional Photography',
-    location: 'Jaipur',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=700'
-  },
-  {
-    name: 'The Henna Artist',
-    category: 'Mehendi Art',
-    location: 'Jaipur',
-    rating: '5.0',
-    image: 'https://images.unsplash.com/photo-1604608672516-1f5a4c1a6f6a?w=700'
-  }
-];
-
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#F7F3ED] text-[#292621]">
-
-      {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 md:px-16 py-6 bg-[#F7F3ED]">
-        <Link to="/" className="text-3xl font-serif font-bold tracking-tight">
-          kalakaar<span className="text-[#A46A4E]">.</span>
-        </Link>
-
-        <div className="hidden md:flex gap-9 text-sm">
-          <Link to="/">Home</Link>
-          <Link to="/explore">Explore Artists</Link>
-          <Link to="/categories">Categories</Link>
-          <Link to="/seller/register">Become a Seller</Link>
-        </div>
-
-        <div className="flex gap-3 items-center">
-          <Link to="/login" className="text-sm font-medium">
-            Login
-          </Link>
-          <Link
-            to="/register"
-            className="bg-[#292621] text-white px-5 py-3 rounded-full text-sm"
-          >
-            Join Kalakaar
-          </Link>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Hero */}
       <section className="px-6 md:px-16 pt-16 pb-20">
@@ -172,12 +125,17 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-7">
-          {artists.map((artist) => (
-            <div key={artist.name} className="group">
+          {artists.slice(0, 3).map((artist) => (
+            <Link
+              to={`/artist/${artist.id}`}
+              key={artist.id}
+              aria-label={`View ${artist.name} and their work`}
+              className="group block"
+            >
               <div className="overflow-hidden rounded-2xl aspect-[4/3] bg-[#EAE3D9]">
                 <img
                   src={artist.image}
-                  alt={artist.name}
+                  alt={`${artist.workTitle} by ${artist.name}`}
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                 />
               </div>
@@ -185,7 +143,7 @@ export default function Home() {
                 <div>
                   <h3 className="font-medium">{artist.name}</h3>
                   <p className="text-sm text-gray-500 mt-1">
-                    {artist.category}
+                    {artist.speciality}
                   </p>
                   <p className="text-xs text-gray-400 mt-2">
                     {artist.location}
@@ -193,7 +151,7 @@ export default function Home() {
                 </div>
                 <span className="text-sm">★ {artist.rating}</span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
