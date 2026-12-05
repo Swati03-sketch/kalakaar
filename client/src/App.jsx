@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/public/Home';
 import Explore from './pages/public/Explore';
+import AuthPage from './pages/public/AuthPage';
 
 function Placeholder({ title }) {
   return (
@@ -16,18 +17,18 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
 
-        <Route path="/explore" element={<Placeholder title="Explore Artists" />} />
         <Route path="/categories" element={<Placeholder title="Categories" />} />
-        <Route path="/login" element={<Placeholder title="Login" />} />
-        <Route path="/register" element={<Placeholder title="Register" />} />
-        <Route path="/seller/register" element={<Placeholder title="Become a Seller" />} />
+        <Route path="/login" element={<AuthPage mode="login" audience="customer" />} />
+        <Route path="/register" element={<AuthPage mode="signup" audience="customer" />} />
+        <Route path="/seller/login" element={<AuthPage mode="login" audience="artist" />} />
+        <Route path="/seller/register" element={<AuthPage mode="signup" audience="artist" />} />
 
-        <Route path="*" element={<Placeholder title="404 - Page Not Found" />} />
         <Route path="/explore" element={<Explore />} />
         <Route
           path="/artist/:id"
           element={<Placeholder title="Artist Profile" />}
         />
+        <Route path="*" element={<Placeholder title="404 - Page Not Found" />} />
       </Routes>
     </BrowserRouter>
   );
