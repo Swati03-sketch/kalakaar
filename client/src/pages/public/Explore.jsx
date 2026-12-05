@@ -1,11 +1,11 @@
 
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 
 import ArtistCard from '../../components/marketplace/ArtistCard';
 import SearchBar from '../../components/marketplace/SearchBar';
 import FilterSidebar from '../../components/marketplace/FilterSidebar';
+import Navbar from '../../components/marketplace/Navbar';
 import { artists } from '../../data/artists';
 
 export default function Explore() {
@@ -68,24 +68,7 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-[#F7F3ED] text-[#292621]">
-
-      {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 md:px-16 py-6">
-        <Link to="/" className="font-serif text-3xl font-bold">
-          kalakaar<span className="text-[#A46A4E]">.</span>
-        </Link>
-
-        <div className="hidden md:flex items-center gap-8 text-sm">
-          <Link to="/">Home</Link>
-          <Link to="/explore" className="text-[#A46A4E]">Explore Artists</Link>
-          <Link to="/categories">Categories</Link>
-          <Link to="/seller/register">Become a Seller</Link>
-        </div>
-
-        <Link to="/login" className="text-sm">
-          Login
-        </Link>
-      </nav>
+      <Navbar />
 
       {/* Page heading */}
       <section className="px-6 md:px-16 pt-10 pb-12">

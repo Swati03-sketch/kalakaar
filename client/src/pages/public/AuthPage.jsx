@@ -158,7 +158,7 @@ export default function AuthPage({ mode, audience }) {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#A46A4E] px-5 py-3.5 text-sm font-medium text-white transition hover:bg-[#8E573D]"
+              className="w-full rounded-xl border border-[#A46A4E] bg-transparent px-5 py-4 text-sm font-semibold text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
             >
               {isSignup ? 'Create account' : 'Log in'}
             </button>

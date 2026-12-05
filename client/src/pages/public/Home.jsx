@@ -5,6 +5,7 @@ import {
   Camera, Music2, Sparkles, PenTool
 } from 'lucide-react';
 import { artists } from '../../data/artists';
+import Navbar from '../../components/marketplace/Navbar';
 
 const categories = [
   { name: 'Mehendi Artists', icon: Sparkles },
@@ -17,32 +18,7 @@ const categories = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#F7F3ED] text-[#292621]">
-
-      {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 md:px-16 py-6 bg-[#F7F3ED]">
-        <Link to="/" className="text-3xl font-serif font-bold tracking-tight">
-          kalakaar<span className="text-[#A46A4E]">.</span>
-        </Link>
-
-        <div className="hidden md:flex gap-9 text-sm">
-          <Link to="/">Home</Link>
-          <Link to="/explore">Explore Artists</Link>
-          <Link to="/categories">Categories</Link>
-          <Link to="/seller/register">Become a Seller</Link>
-        </div>
-
-        <div className="flex gap-3 items-center">
-          <Link to="/login" className="text-sm font-medium">
-            Login
-          </Link>
-          <Link
-            to="/register"
-            className="bg-[#292621] text-white px-5 py-3 rounded-full text-sm"
-          >
-            Join Kalakaar
-          </Link>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Hero */}
       <section className="px-6 md:px-16 pt-16 pb-20">
