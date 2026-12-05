@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "extension-to-functions-codebase": {
+      "source": "firebase/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/extension-to-functions-codebase/SKILL.md",
+      "computedHash": "6da6716e8f5a059a273f617e7d080b9a1597dca6964fa3fabb8903ac4b46c004"
+    }
+  }
+}
