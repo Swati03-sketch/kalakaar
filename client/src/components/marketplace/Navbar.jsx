@@ -16,8 +16,12 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
+  const navigationLinks = user?.audience === 'artist'
+    ? [{ label: 'Artist Dashboard', to: '/seller/dashboard' }]
+    : links;
   const isLinkActive = (to) =>
-    pathname === to || (to === '/seller/register' && pathname.startsWith('/seller'));
+    pathname === to ||
+    (['/seller/register', '/seller/dashboard'].includes(to) && pathname.startsWith('/seller'));
   const linkClassName = (to) =>
     `rounded-full px-3 py-2 transition-colors hover:text-[#A46A4E] ${
       isLinkActive(to) ? 'font-medium text-[#A46A4E]' : 'text-[#5F5A53]'
@@ -43,7 +47,7 @@ export default function Navbar() {
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
-          {links.map(({ label, to }) => (
+          {navigationLinks.map(({ label, to }) => (
             <Link
               key={to}
               to={to}
@@ -57,7 +61,15 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <div className="hidden items-center gap-3 sm:flex">
-            {user ? (
+            {user?.audience === 'artist' ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full border border-[#A46A4E] bg-transparent px-5 py-3 text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
+              >
+                Log out
+              </button>
+            ) : user ? (
               <>
                 <Link
                   to="/profile"
@@ -110,7 +122,7 @@ export default function Navbar() {
           className="border-t border-[#E5DDD2] bg-[#F7F3ED] px-5 py-4 sm:px-8 xl:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {links.map(({ label, to }) => (
+            {navigationLinks.map(({ label, to }) => (
               <Link
                 key={to}
                 to={to}
@@ -121,7 +133,17 @@ export default function Navbar() {
                 {label}
               </Link>
             ))}
-            {user ? (
+            {user?.audience === 'artist' ? (
+              <div className="mt-3 border-t border-[#E5DDD2] pt-4 sm:hidden">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-full border border-[#A46A4E] px-4 py-3 text-center text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white"
+                >
+                  Log out
+                </button>
+              </div>
+            ) : user ? (
               <div className="mt-3 flex gap-3 border-t border-[#E5DDD2] pt-4 sm:hidden">
                 <Link
                   to="/profile"

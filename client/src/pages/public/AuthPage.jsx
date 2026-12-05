@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import useAuth from '../../context/useAuth';
+import { artists } from '../../data/artists';
 
 const authPaths = {
   customer: {
@@ -30,11 +31,21 @@ export default function AuthPage({ mode, audience }) {
     const name = isSignup
       ? String(formData.get('name')).trim()
       : email.split('@')[0].replace(/[._-]/g, ' ');
-    login({ name, email, audience });
-    navigate('/profile');
+    const artist = isArtist
+      ? artists.find(item => item.name.toLowerCase() === name.toLowerCase())
+      : null;
+    const signedInUser = login({
+      name,
+      email,
+      audience,
+      artistId: artist?.id,
+      artistPrice: artist?.price,
+      isSignup
+    });
+    navigate(signedInUser.audience === 'artist' ? '/seller/dashboard' : '/profile');
   }
 
-  if (user) {
+  if (user && !isArtist) {
     return <Navigate to="/profile" replace />;
   }
 
@@ -128,6 +139,7 @@ export default function AuthPage({ mode, audience }) {
                 type="email"
                 autoComplete="email"
                 required
+                defaultValue={isArtist && !isSignup ? 'the-henna-studio@example.com' : undefined}
                 className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none transition focus:border-[#A46A4E]"
                 placeholder="you@example.com"
               />
@@ -142,6 +154,7 @@ export default function AuthPage({ mode, audience }) {
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
                 required
                 minLength={8}
+                defaultValue={isArtist && !isSignup ? 'password123' : undefined}
                 className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none transition focus:border-[#A46A4E]"
                 placeholder="At least 8 characters"
               />
@@ -163,9 +176,16 @@ export default function AuthPage({ mode, audience }) {
               </div>
             )}
 
-            <p className="text-xs leading-5 text-gray-500">
-              Demo mode: use any valid email and a password of at least 8 characters.
-            </p>
+            {isArtist && !isSignup ? (
+              <p className="text-xs leading-5 text-gray-500">
+                Demo artist login: <span className="font-medium">the-henna-studio@example.com</span> /{' '}
+                <span className="font-medium">password123</span>. The password is not verified.
+              </p>
+            ) : (
+              <p className="text-xs leading-5 text-gray-500">
+                Demo mode: use any valid email and a password of at least 8 characters.
+              </p>
+            )}
 
             {notice && (
               <p role="status" className="rounded-lg bg-[#F7F3ED] p-3 text-sm text-gray-600">

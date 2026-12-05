@@ -45,6 +45,7 @@ export default function BookingPage() {
       artistId: artist.id,
       artistName: artist.name,
       workTitle: artist.workTitle,
+      price: artist.price,
       status: 'requested'
     });
     setSubmitted(true);

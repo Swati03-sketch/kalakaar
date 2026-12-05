@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import Navbar from '../../components/marketplace/Navbar';
-import { getBookingsForUser, updateBookingStatus } from '../../data/bookings';
+import { getBookingsForUser } from '../../data/bookings';
 import useAuth from '../../context/useAuth';
 
-function BookingCard({ booking, status, onConfirm }) {
+function BookingCard({ booking }) {
+  const status = booking.status;
   const bookingDate = new Date(`${booking.bookingDate}T12:00:00`).toLocaleDateString(
     undefined,
     { year: 'numeric', month: 'long', day: 'numeric' }
@@ -19,12 +19,12 @@ function BookingCard({ booking, status, onConfirm }) {
         </div>
         <span
           className={`rounded-full px-3 py-1 text-xs font-medium ${
-            status === 'confirmed'
+            status === 'confirmed' || status === 'completed'
               ? 'bg-green-50 text-green-700'
               : 'bg-[#F7F3ED] text-[#8E573D]'
           }`}
         >
-          {status === 'confirmed' ? 'Confirmed' : 'Request sent'}
+          {status === 'requested' ? 'Request sent' : status === 'completed' ? 'Completed' : 'Confirmed'}
         </span>
       </div>
       <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
@@ -52,20 +52,11 @@ function BookingCard({ booking, status, onConfirm }) {
           {booking.notes}
         </p>
       )}
-      {status !== 'confirmed' && onConfirm && (
-        <button
-          type="button"
-          onClick={onConfirm}
-          className="mt-5 rounded-xl border border-[#A46A4E] px-4 py-2.5 text-sm font-medium text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white"
-        >
-          Simulate artist confirmation
-        </button>
-      )}
     </article>
   );
 }
 
-function BookingSection({ title, emptyMessage, bookings, status, onConfirm }) {
+function BookingSection({ title, emptyMessage, bookings }) {
   return (
     <section className="rounded-3xl bg-white p-6 shadow-sm md:p-8">
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -80,8 +71,6 @@ function BookingSection({ title, emptyMessage, bookings, status, onConfirm }) {
             <BookingCard
               key={booking.id}
               booking={booking}
-              status={status}
-              onConfirm={onConfirm ? () => onConfirm(booking.id) : undefined}
             />
           ))}
         </div>
@@ -96,21 +85,16 @@ function BookingSection({ title, emptyMessage, bookings, status, onConfirm }) {
 
 export default function ProfilePage() {
   const { user } = useAuth();
-  const [bookings, setBookings] = useState(() => (
-    user ? getBookingsForUser(user.email) : []
-  ));
+  const bookings = user ? getBookingsForUser(user.email) : [];
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  const confirmedBookings = bookings.filter(booking => booking.status === 'confirmed');
-  const sentBookings = bookings.filter(booking => booking.status !== 'confirmed');
-
-  function confirmBooking(id) {
-    updateBookingStatus(id, 'confirmed');
-    setBookings(getBookingsForUser(user.email));
-  }
+  const confirmedBookings = bookings.filter(
+    booking => booking.status === 'confirmed' || booking.status === 'completed'
+  );
+  const sentBookings = bookings.filter(booking => booking.status === 'requested');
 
   return (
     <main className="min-h-screen bg-[#F7F3ED] text-[#292621]">
@@ -124,6 +108,9 @@ export default function ProfilePage() {
             <p className="text-xs uppercase tracking-[0.2em] text-[#D8BFA4]">Your profile</p>
             <h1 className="mt-2 font-serif text-3xl">{user.name}</h1>
             <p className="mt-1 text-sm text-gray-300">{user.email}</p>
+            <p className="mt-2 text-xs font-medium text-[#D8BFA4]">
+              {user.audience === 'artist' ? 'Artist / Seller account' : 'Customer account'}
+            </p>
           </div>
           <div className="sm:ml-auto sm:text-right">
             <p className="text-3xl font-semibold">{bookings.length}</p>
@@ -136,14 +123,11 @@ export default function ProfilePage() {
             title="Booking requests"
             emptyMessage="You haven't sent any booking requests yet."
             bookings={sentBookings}
-            status="requested"
-            onConfirm={confirmBooking}
           />
           <BookingSection
             title="Confirmed bookings"
             emptyMessage="Confirmed bookings will appear here once an artist accepts your request."
             bookings={confirmedBookings}
-            status="confirmed"
           />
         </div>
       </div>
