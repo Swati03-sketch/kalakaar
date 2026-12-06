@@ -9,6 +9,7 @@ const {
   validateListingCreate,
   validateListingUpdate,
   validatePortfolioItem,
+  validatePortfolioUploadCleanup,
   validateBookingQuery,
   validateBookingStatus
 } = require('../validators/sellerValidators');
@@ -25,6 +26,8 @@ router.get('/bookings/me', authMiddleware, roleMiddleware('customer'), validateB
 router.get('/bookings/:bookingId', authMiddleware, roleMiddleware('customer', 'seller', 'admin'), bookingController.getBookingById);
 router.get('/artists/me', authMiddleware, roleMiddleware('seller'), sellerController.getMyListing);
 router.get('/artists/me/portfolio', authMiddleware, roleMiddleware('seller', { allowPendingSeller: true }), sellerController.getMyPortfolio);
+router.post('/artists/me/portfolio/upload-signature', authMiddleware, roleMiddleware('seller', { allowPendingSeller: true }), sellerController.getPortfolioUploadSignature);
+router.delete('/artists/me/portfolio/upload', authMiddleware, roleMiddleware('seller', { allowPendingSeller: true }), validatePortfolioUploadCleanup, sellerController.deletePortfolioUpload);
 router.post('/artists/me/portfolio', authMiddleware, roleMiddleware('seller', { allowPendingSeller: true }), validatePortfolioItem, sellerController.addPortfolioItem);
 router.post('/artists', authMiddleware, roleMiddleware('seller'), validateListingCreate, sellerController.createListing);
 router.patch('/artists/me', authMiddleware, roleMiddleware('seller'), validateListingUpdate, sellerController.updateMyListing);

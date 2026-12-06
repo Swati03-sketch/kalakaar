@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ImagePlus } from 'lucide-react';
 import Navbar from '../../components/marketplace/Navbar';
 import useAuth from '../../context/useAuth';
-import { auth, storage } from '../../firebase';
+import { auth } from '../../firebase';
+import { deletePortfolioUpload, uploadPortfolioImage } from '../../api/cloudinary';
 import { createPortfolioItem, getMyPortfolio } from '../../api/portfolio';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -72,19 +72,18 @@ export default function SellerWorkPage() {
     }
 
     setIsSubmitting(true);
-    let uploadedFileRef;
+    let uploadedPublicId;
     try {
       await auth.authStateReady();
       const firebaseUser = auth.currentUser;
       if (!firebaseUser) {
         throw new Error('Sign in with your registered seller account to upload work.');
       }
-      const targetRef = ref(storage, `portfolio/${firebaseUser.uid}/${crypto.randomUUID()}`);
-      const upload = await uploadBytes(targetRef, image, { contentType: image.type });
-      uploadedFileRef = upload.ref;
-      const imageUrl = await getDownloadURL(upload.ref);
+      const uploadedImage = await uploadPortfolioImage(image);
+      uploadedPublicId = uploadedImage.publicId;
       const createdItem = await createPortfolioItem({
-        image: imageUrl,
+        image: uploadedImage.image,
+        publicId: uploadedImage.publicId,
         caption: title.trim(),
         price: Number(price)
       });
@@ -97,9 +96,9 @@ export default function SellerWorkPage() {
       previewUrlRef.current = '';
       setNotice('Your work has been added to your portfolio.');
     } catch (uploadError) {
-      if (uploadedFileRef) {
+      if (uploadedPublicId) {
         try {
-          await deleteObject(uploadedFileRef);
+          await deletePortfolioUpload(uploadedPublicId);
         } catch (cleanupError) {
           setError(`${uploadError.message} The uploaded image could not be removed: ${cleanupError.message}`);
           setIsSubmitting(false);

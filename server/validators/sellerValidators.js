@@ -2,7 +2,7 @@ const LISTING_FIELDS = new Set([
   'businessName', 'bio', 'description', 'profileImage', 'coverImage', 'categories',
   'location', 'postalCode', 'speciality', 'website', 'keywords'
 ]);
-const PORTFOLIO_FIELDS = new Set(['image', 'caption', 'price']);
+const PORTFOLIO_FIELDS = new Set(['image', 'caption', 'price', 'publicId']);
 const BOOKING_STATUSES = new Set(['requested', 'confirmed', 'completed', 'rejected', 'cancelled']);
 const TRANSITION_TARGETS = new Set(['confirmed', 'rejected', 'completed', 'cancelled']);
 
@@ -32,6 +32,9 @@ function validatePortfolioItem(req, res, next) {
   }
   const imageError = validateImage(body.image, 'image');
   if (imageError) return res.status(400).json({ success: false, message: imageError });
+  if (body.publicId !== undefined && (typeof body.publicId !== 'string' || !body.publicId.startsWith(`kalakaar/portfolio/${req.user.uid}/`) || body.publicId.includes('..'))) {
+    return res.status(400).json({ success: false, message: 'publicId must identify an upload created for this seller' });
+  }
   if (typeof body.price !== 'number' || !Number.isFinite(body.price) || body.price <= 0 || body.price > 100000000) {
     return res.status(400).json({ success: false, message: 'price must be a number greater than 0 and no more than 100000000' });
   }
@@ -39,8 +42,20 @@ function validatePortfolioItem(req, res, next) {
   req.validatedPortfolioItem = {
     image: body.image,
     caption: body.caption.trim(),
-    price: body.price
+    price: body.price,
+    ...(body.publicId ? { publicId: body.publicId } : {})
   };
+  return next();
+}
+
+function validatePortfolioUploadCleanup(req, res, next) {
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || Object.keys(body).length !== 1 || typeof body.publicId !== 'string'
+    || !body.publicId.startsWith(`kalakaar/portfolio/${req.user.uid}/`) || body.publicId.includes('..')) {
+    return res.status(400).json({ success: false, message: 'A valid publicId owned by this seller is required' });
+  }
+  req.cloudinaryPublicId = body.publicId;
   return next();
 }
 
@@ -152,6 +167,7 @@ module.exports = {
   validateListingCreate,
   validateListingUpdate,
   validatePortfolioItem,
+  validatePortfolioUploadCleanup,
   validateBookingQuery,
   validateBookingStatus
 };

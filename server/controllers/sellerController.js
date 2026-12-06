@@ -1,4 +1,26 @@
 const sellerService = require('../services/sellerService');
+const cloudinaryService = require('../services/cloudinaryService');
+
+function getPortfolioUploadSignature(req, res, next) {
+  try {
+    const signature = cloudinaryService.getPortfolioUploadSignature(req.user.uid);
+    return res.set('Cache-Control', 'no-store').status(200).json({ success: true, message: 'Upload signature created', data: signature });
+  } catch (error) {
+    if (error.code === 'CLOUDINARY_NOT_CONFIGURED') return res.status(503).json({ success: false, message: error.message });
+    return next(error);
+  }
+}
+
+async function deletePortfolioUpload(req, res, next) {
+  try {
+    await cloudinaryService.deletePortfolioUpload(req.user.uid, req.cloudinaryPublicId);
+    return res.status(200).json({ success: true, message: 'Uploaded image removed' });
+  } catch (error) {
+    if (error.code === 'CLOUDINARY_NOT_CONFIGURED') return res.status(503).json({ success: false, message: error.message });
+    if (error.code === 'CLOUDINARY_ASSET_FORBIDDEN') return res.status(403).json({ success: false, message: error.message });
+    return next(error);
+  }
+}
 
 async function getMyListing(req, res, next) {
   try {
@@ -75,6 +97,8 @@ async function updateBookingStatus(req, res, next) {
 module.exports = {
   getMyListing,
   getMyPortfolio,
+  getPortfolioUploadSignature,
+  deletePortfolioUpload,
   addPortfolioItem,
   createListing,
   updateMyListing,
