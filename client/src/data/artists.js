@@ -1,4 +1,4 @@
-export const artists = [
+const artistProfiles = [
   {
     id: 'artist1',
     name: 'The Henna Studio',
@@ -78,3 +78,39 @@ export const artists = [
     workDescription: 'A music set tailored to your event, schedule, and guest preferences.'
   }
 ];
+
+export const demoCategories = [
+  { id: 'mehendi', name: 'Mehendi' },
+  { id: 'painting', name: 'Painting' },
+  { id: 'tattoo', name: 'Tattoo' },
+  { id: 'sketching', name: 'Sketching' },
+  { id: 'photography', name: 'Photography' },
+  { id: 'dj-music', name: 'DJ & Music' }
+];
+
+const demoAvailability = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+  .map(day => ({
+    id: day,
+    day,
+    slots: ['10:00 AM', '2:00 PM', '5:00 PM']
+  }));
+
+export const artists = artistProfiles.map(artist => ({
+  ...artist,
+  categories: demoCategories.filter(category => category.name === artist.category),
+  postalCode: artist.location === 'Jaipur' ? '302001' : artist.location === 'Delhi' ? '110001' : '400050',
+  services: [{
+    id: `${artist.id}-service`,
+    name: artist.speciality,
+    description: artist.description,
+    price: artist.price,
+    duration: '2 hours'
+  }],
+  portfolio: [{
+    id: `${artist.id}-work`,
+    image: artist.image,
+    caption: artist.workTitle,
+    price: artist.price
+  }],
+  availability: demoAvailability
+}));

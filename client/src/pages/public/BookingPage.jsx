@@ -5,6 +5,8 @@ import useAuth from '../../context/useAuth';
 import { getArtist } from '../../api/marketplace';
 import { createBooking } from '../../api/customer';
 
+const useDemoData = import.meta.env.DEV;
+
 function getTodayDate() {
   const today = new Date();
   const year = today.getFullYear();
@@ -100,7 +102,7 @@ export default function BookingPage() {
         date,
         timeSlot,
         notes: String(formData.get('notes')).trim()
-      });
+      }, user.email);
       setSubmitted(booking);
     } catch (requestError) {
       setError(requestError.message || 'Unable to submit your booking request.');
@@ -146,6 +148,9 @@ export default function BookingPage() {
               <p className="mt-2 text-sm leading-6 text-gray-600">
                 Reference: {submitted.id}
               </p>
+              {useDemoData && (
+                <p className="mt-2 text-sm text-gray-500">Demo booking saved in this browser only.</p>
+              )}
               <Link to="/profile" className="mt-4 inline-block text-sm font-medium text-[#A46A4E] hover:underline">
                 View my bookings
               </Link>

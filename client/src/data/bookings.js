@@ -17,19 +17,24 @@ export function saveBooking(booking) {
 }
 
 export function getBookingsForUser(email) {
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) return [];
   return getStoredBookings().filter(
-    booking => booking.customerEmail.trim().toLowerCase() === normalizedEmail
+    booking => String(booking.customerEmail || '').trim().toLowerCase() === normalizedEmail
   );
 }
 
 export function getBookingsForArtist({ artistId, name }) {
-  const normalizedName = name.trim().toLowerCase();
+  const normalizedName = String(name || '').trim().toLowerCase();
   return getStoredBookings().filter(booking =>
     artistId
       ? booking.artistId === artistId
-      : booking.artistName.trim().toLowerCase() === normalizedName
+      : String(booking.artistName || '').trim().toLowerCase() === normalizedName
   );
+}
+
+export function getBookingById(id) {
+  return getStoredBookings().find(booking => booking.id === id) || null;
 }
 
 export function ensureDemoBookingsForArtist(artist) {
@@ -115,4 +120,5 @@ export function updateBookingStatus(id, status) {
     booking.id === id ? { ...booking, status } : booking
   );
   localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(updatedBookings));
+  return updatedBookings.find(booking => booking.id === id) || null;
 }
