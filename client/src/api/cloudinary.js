@@ -8,7 +8,6 @@ export async function uploadPortfolioImage(file) {
   form.append('api_key', signed.apiKey);
   form.append('timestamp', String(signed.timestamp));
   form.append('public_id', signed.publicId);
-  form.append('upload_preset', signed.uploadPreset);
   form.append('overwrite', 'false');
   form.append('signature', signed.signature);
 

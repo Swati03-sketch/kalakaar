@@ -2,12 +2,11 @@ const crypto = require('node:crypto');
 const { v2: cloudinary } = require('cloudinary');
 
 function getConfig() {
-  const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret, CLOUDINARY_UPLOAD_PRESET: uploadPreset } = process.env;
+  const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = process.env;
   const missing = [
     ['CLOUDINARY_CLOUD_NAME', cloudName],
     ['CLOUDINARY_API_KEY', apiKey],
-    ['CLOUDINARY_API_SECRET', apiSecret],
-    ['CLOUDINARY_UPLOAD_PRESET', uploadPreset]
+    ['CLOUDINARY_API_SECRET', apiSecret]
   ].filter(([, value]) => !value).map(([name]) => name);
   if (missing.length) {
     const error = new Error(`Cloudinary is not configured; set ${missing.join(', ')}`);
@@ -16,7 +15,7 @@ function getConfig() {
   }
 
   cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret, secure: true });
-  return { cloudName, apiKey, apiSecret, uploadPreset };
+  return { cloudName, apiKey, apiSecret };
 }
 
 function getPortfolioUploadSignature(uid) {
@@ -26,13 +25,11 @@ function getPortfolioUploadSignature(uid) {
   const paramsToSign = {
     overwrite: false,
     public_id: publicId,
-    timestamp,
-    upload_preset: config.uploadPreset
+    timestamp
   };
   return {
     cloudName: config.cloudName,
     apiKey: config.apiKey,
-    uploadPreset: config.uploadPreset,
     publicId,
     timestamp,
     signature: cloudinary.utils.api_sign_request(paramsToSign, config.apiSecret)
