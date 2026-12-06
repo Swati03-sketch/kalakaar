@@ -17,11 +17,14 @@ export default function Navbar() {
   const { user, logout } = useAuth();
 
   const navigationLinks = user?.audience === 'artist'
-    ? [{ label: 'Artist Dashboard', to: '/seller/dashboard' }]
+    ? [
+      { label: 'Artist Dashboard', to: '/seller/dashboard' },
+      { label: 'My work', to: '/seller/dashboard/work' }
+    ]
     : links;
   const isLinkActive = (to) =>
     pathname === to ||
-    (['/seller/register', '/seller/dashboard'].includes(to) && pathname.startsWith('/seller'));
+    (to === '/seller/dashboard/work' && pathname.startsWith(to));
   const linkClassName = (to) =>
     `rounded-full px-3 py-2 transition-colors hover:text-[#A46A4E] ${
       isLinkActive(to) ? 'font-medium text-[#A46A4E]' : 'text-[#5F5A53]'

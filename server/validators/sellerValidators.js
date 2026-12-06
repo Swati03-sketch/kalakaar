@@ -2,6 +2,7 @@ const LISTING_FIELDS = new Set([
   'businessName', 'bio', 'description', 'profileImage', 'coverImage', 'categories',
   'location', 'postalCode', 'speciality', 'website', 'keywords'
 ]);
+const PORTFOLIO_FIELDS = new Set(['image', 'caption', 'price']);
 const BOOKING_STATUSES = new Set(['requested', 'confirmed', 'completed', 'rejected', 'cancelled']);
 const TRANSITION_TARGETS = new Set(['confirmed', 'rejected', 'completed', 'cancelled']);
 
@@ -13,6 +14,34 @@ function validateImage(value, field) {
     return `${field} must be a valid HTTPS URL`;
   }
   return null;
+}
+
+function validatePortfolioItem(req, res, next) {
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({ success: false, message: 'A JSON object is required' });
+  }
+  if (Object.keys(body).some((field) => !PORTFOLIO_FIELDS.has(field))) {
+    return res.status(400).json({ success: false, message: 'Portfolio item contains unsupported fields' });
+  }
+  if (typeof body.caption !== 'string' || !body.caption.trim() || body.caption.trim().length > 160) {
+    return res.status(400).json({ success: false, message: 'caption is required and must be 160 characters or fewer' });
+  }
+  if (typeof body.image !== 'string' || !body.image.trim() || body.image.length > 2048) {
+    return res.status(400).json({ success: false, message: 'image must be an HTTPS URL' });
+  }
+  const imageError = validateImage(body.image, 'image');
+  if (imageError) return res.status(400).json({ success: false, message: imageError });
+  if (typeof body.price !== 'number' || !Number.isFinite(body.price) || body.price <= 0 || body.price > 100000000) {
+    return res.status(400).json({ success: false, message: 'price must be a number greater than 0 and no more than 100000000' });
+  }
+
+  req.validatedPortfolioItem = {
+    image: body.image,
+    caption: body.caption.trim(),
+    price: body.price
+  };
+  return next();
 }
 
 function validateListing(req, res, next, { partial }) {
@@ -119,4 +148,10 @@ function validateBookingStatus(req, res, next) {
   return next();
 }
 
-module.exports = { validateListingCreate, validateListingUpdate, validateBookingQuery, validateBookingStatus };
+module.exports = {
+  validateListingCreate,
+  validateListingUpdate,
+  validatePortfolioItem,
+  validateBookingQuery,
+  validateBookingStatus
+};

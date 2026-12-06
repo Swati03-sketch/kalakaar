@@ -282,11 +282,13 @@ function serializeService(id, service) {
 function serializePortfolioItem(id, item) {
   if (typeof item === 'string') return { id, image: item, caption: '' };
   if (!item || typeof item !== 'object') return { id, image: '', caption: '' };
-  return {
+  const portfolioItem = {
     id,
     image: stringValue(item.image || item.imageUrl || item.url),
     caption: stringValue(item.caption || item.title)
   };
+  if (Number.isFinite(Number(item.price)) && Number(item.price) > 0) portfolioItem.price = Number(item.price);
+  return portfolioItem;
 }
 
 async function getSubcollectionItems(userRef, name) {
@@ -302,12 +304,11 @@ async function getArtistDetails(artistId) {
   if (profile.role !== 'seller' || profile.status !== 'active' || !isActiveRecord(profile)) return null;
 
   const hasEmbeddedServices = Array.isArray(profile.services);
-  const hasEmbeddedPortfolio = Array.isArray(profile.portfolio) || Array.isArray(profile.portfolioImages) || Array.isArray(profile.gallery);
   const hasEmbeddedReviews = Array.isArray(profile.publicReviews) || Array.isArray(profile.reviews);
   const hasEmbeddedAvailability = Array.isArray(profile.availability);
   const [serviceDocs, portfolioDocs, reviewDocs, availabilityDocs] = await Promise.all([
     hasEmbeddedServices ? Promise.resolve([]) : getSubcollectionItems(ref, 'services'),
-    hasEmbeddedPortfolio ? Promise.resolve([]) : getSubcollectionItems(ref, 'portfolio'),
+    getSubcollectionItems(ref, 'portfolio'),
     hasEmbeddedReviews ? Promise.resolve([]) : getSubcollectionItems(ref, 'reviews'),
     hasEmbeddedAvailability ? Promise.resolve([]) : getSubcollectionItems(ref, 'availability')
   ]);

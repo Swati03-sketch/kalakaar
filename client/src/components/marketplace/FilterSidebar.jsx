@@ -1,15 +1,6 @@
-const categories = [
-  'All',
-  'Mehendi',
-  'Painting',
-  'Tattoo',
-  'Sketching',
-  'Photography',
-  'DJ & Music'
-];
-
 export default function FilterSidebar({
   category,
+  categories,
   setCategory,
   maxPrice,
   setMaxPrice,
@@ -39,9 +30,8 @@ export default function FilterSidebar({
         onChange={event => setCategory(event.target.value)}
         className="mt-2 w-full rounded-xl border border-[#EAE3D9] bg-white px-3 py-2.5 text-sm"
       >
-        {categories.map(option => (
-          <option key={option} value={option}>{option}</option>
-        ))}
+        <option value="All">All categories</option>
+        {categories.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
       </select>
 
       <div className="mt-6">

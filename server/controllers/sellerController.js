@@ -8,6 +8,27 @@ async function getMyListing(req, res, next) {
   } catch (error) { return next(error); }
 }
 
+async function getMyPortfolio(req, res, next) {
+  try {
+    const portfolio = await sellerService.getMyPortfolio(req.user.uid);
+    if (!portfolio) return res.status(404).json({ success: false, message: 'Artist profile not found or unavailable' });
+    return res.status(200).json({ success: true, message: 'Portfolio retrieved successfully', data: portfolio });
+  } catch (error) { return next(error); }
+}
+
+async function addPortfolioItem(req, res, next) {
+  try {
+    const result = await sellerService.addPortfolioItem(req.user.uid, req.validatedPortfolioItem);
+    if (result.error === 'SELLER_PROFILE_NOT_FOUND') {
+      return res.status(404).json({ success: false, message: 'Seller profile not found' });
+    }
+    if (result.error === 'SELLER_NOT_ALLOWED') {
+      return res.status(403).json({ success: false, message: 'This seller account cannot upload work' });
+    }
+    return res.status(201).json({ success: true, message: 'Work added to portfolio successfully', data: result.item });
+  } catch (error) { return next(error); }
+}
+
 async function createListing(req, res, next) {
   try {
     const result = await sellerService.createListing(req.user.uid, req.validatedListing);
@@ -51,4 +72,12 @@ async function updateBookingStatus(req, res, next) {
   } catch (error) { return next(error); }
 }
 
-module.exports = { getMyListing, createListing, updateMyListing, getMyBookings, updateBookingStatus };
+module.exports = {
+  getMyListing,
+  getMyPortfolio,
+  addPortfolioItem,
+  createListing,
+  updateMyListing,
+  getMyBookings,
+  updateBookingStatus
+};

@@ -1,20 +1,26 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 
 import ArtistCard from '../../components/marketplace/ArtistCard';
 import SearchBar from '../../components/marketplace/SearchBar';
 import FilterSidebar from '../../components/marketplace/FilterSidebar';
 import Navbar from '../../components/marketplace/Navbar';
-import { artists } from '../../data/artists';
+import { getArtists, getCategories } from '../../api/marketplace';
 
 export default function Explore() {
+  const [searchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState('');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState(searchParams.get('category') || 'All');
   const [maxPrice, setMaxPrice] = useState(10000);
   const [minRating, setMinRating] = useState(0);
-  const [sort, setSort] = useState('recommended');
+  const [sort, setSort] = useState('popular');
+  const [artists, setArtists] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const resetFilters = () => {
     setSearch('');
@@ -22,48 +28,43 @@ export default function Explore() {
     setCategory('All');
     setMaxPrice(10000);
     setMinRating(0);
-    setSort('recommended');
+    setSort('popular');
   };
 
-  const filteredArtists = useMemo(() => {
-    let result = artists.filter(artist => {
-      const matchesSearch =
-        `${artist.name} ${artist.speciality} ${artist.category}`
-          .toLowerCase()
-          .includes(search.toLowerCase());
-
-      const matchesLocation =
-        !location ||
-        artist.location.toLowerCase().includes(location.toLowerCase());
-
-      const matchesCategory =
-        category === 'All' || artist.category === category;
-
-      const matchesPrice = artist.price <= maxPrice;
-      const matchesRating = artist.rating >= minRating;
-
-      return (
-        matchesSearch &&
-        matchesLocation &&
-        matchesCategory &&
-        matchesPrice &&
-        matchesRating
-      );
-    });
-
-    if (sort === 'price-low') {
-      result.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === 'price-high') {
-      result.sort((a, b) => b.price - a.price);
-    }
-
-    if (sort === 'rating') {
-      result.sort((a, b) => b.rating - a.rating);
-    }
-
-    return result;
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      setError('');
+      try {
+        const [artistResult, categoryResult] = await Promise.all([
+          getArtists({
+            q: search.trim(),
+            city: location && !/^\d+$/.test(location) ? location.trim() : undefined,
+            postalCode: location && /^\d+$/.test(location) ? location.trim() : undefined,
+            category: category === 'All' ? undefined : category,
+            maxPrice,
+            minRating,
+            sort,
+            page: 1,
+            limit: 100
+          }),
+          getCategories()
+        ]);
+        if (active) {
+          setArtists(artistResult.artists);
+          setCategories(categoryResult);
+        }
+      } catch (loadError) {
+        if (active) setError(loadError.message || 'Unable to load artists.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [search, location, category, maxPrice, minRating, sort]);
 
   return (
@@ -106,7 +107,7 @@ export default function Explore() {
             </h2>
 
             <p className="text-sm text-gray-500 mt-1">
-              {filteredArtists.length} professionals found
+              {artists.length} professionals found
             </p>
           </div>
 
@@ -118,10 +119,10 @@ export default function Explore() {
               onChange={e => setSort(e.target.value)}
               className="bg-white border border-[#EAE3D9] rounded-xl px-4 py-3 text-sm outline-none"
             >
-              <option value="recommended">Recommended</option>
+              <option value="popular">Recommended</option>
               <option value="rating">Highest rated</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
+              <option value="price_low">Price: Low to High</option>
+              <option value="price_high">Price: High to Low</option>
             </select>
           </div>
         </div>
@@ -136,6 +137,7 @@ export default function Explore() {
 
             <FilterSidebar
               category={category}
+              categories={categories}
               setCategory={setCategory}
               maxPrice={maxPrice}
               setMaxPrice={setMaxPrice}
@@ -146,9 +148,12 @@ export default function Explore() {
           </div>
 
           <div>
-            {filteredArtists.length > 0 ? (
+            {error && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+            {isLoading ? (
+              <p className="rounded-2xl bg-white p-12 text-center text-sm text-gray-500">Loading artists...</p>
+            ) : artists.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredArtists.map(artist => (
+                {artists.map(artist => (
                   <ArtistCard
                     key={artist.id}
                     artist={artist}

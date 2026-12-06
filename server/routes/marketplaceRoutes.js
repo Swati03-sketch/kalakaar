@@ -5,7 +5,13 @@ const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
 const sellerController = require('../controllers/sellerController');
 const bookingController = require('../controllers/bookingController');
-const { validateListingCreate, validateListingUpdate, validateBookingQuery, validateBookingStatus } = require('../validators/sellerValidators');
+const {
+  validateListingCreate,
+  validateListingUpdate,
+  validatePortfolioItem,
+  validateBookingQuery,
+  validateBookingStatus
+} = require('../validators/sellerValidators');
 const { validateCreateBooking, validateBookingListQuery } = require('../validators/bookingValidators');
 const notificationController = require('../controllers/notificationController');
 const { validateNotificationQuery, validateNotificationId } = require('../validators/notificationValidators');
@@ -18,6 +24,8 @@ router.post('/bookings', authMiddleware, roleMiddleware('customer'), validateCre
 router.get('/bookings/me', authMiddleware, roleMiddleware('customer'), validateBookingListQuery, bookingController.getMyBookings);
 router.get('/bookings/:bookingId', authMiddleware, roleMiddleware('customer', 'seller', 'admin'), bookingController.getBookingById);
 router.get('/artists/me', authMiddleware, roleMiddleware('seller'), sellerController.getMyListing);
+router.get('/artists/me/portfolio', authMiddleware, roleMiddleware('seller', { allowPendingSeller: true }), sellerController.getMyPortfolio);
+router.post('/artists/me/portfolio', authMiddleware, roleMiddleware('seller', { allowPendingSeller: true }), validatePortfolioItem, sellerController.addPortfolioItem);
 router.post('/artists', authMiddleware, roleMiddleware('seller'), validateListingCreate, sellerController.createListing);
 router.patch('/artists/me', authMiddleware, roleMiddleware('seller'), validateListingUpdate, sellerController.updateMyListing);
 router.get('/artists/me/bookings', authMiddleware, roleMiddleware('seller'), validateBookingQuery, sellerController.getMyBookings);
