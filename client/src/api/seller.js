@@ -21,6 +21,10 @@ export async function getMySellerBookings(filters = {}) {
 }
 
 export async function getNotifications(filters = {}) {
+  if (import.meta.env.DEV) {
+    return { notifications: [], unreadCount: 0, pagination: { total: 0, page: 1, pageSize: 0, totalPages: 0 } };
+  }
+
   const result = await apiRequest(`/api/notifications${queryString(filters)}`);
   return {
     notifications: result.data,
