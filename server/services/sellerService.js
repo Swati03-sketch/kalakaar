@@ -27,6 +27,31 @@ async function getMyListing(uid) {
   return marketplaceService.getArtistDetails(uid);
 }
 
+async function getMyPortfolio(uid) {
+  const profileRef = db.collection('users').doc(uid);
+  const snapshot = await profileRef.get();
+  if (!snapshot.exists || snapshot.data().role !== 'seller' || snapshot.data().isDeleted) return null;
+  const portfolioSnapshot = await profileRef.collection('portfolio').get();
+  return portfolioSnapshot.docs
+    .map((doc) => ({ id: doc.id, ...doc.data() }))
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+async function addPortfolioItem(uid, fields) {
+  const profileRef = db.collection('users').doc(uid);
+  const snapshot = await profileRef.get();
+  if (!snapshot.exists) return { error: 'SELLER_PROFILE_NOT_FOUND' };
+  const profile = snapshot.data();
+  if (profile.role !== 'seller' || profile.isDeleted || !['active', 'pending'].includes(profile.status)) {
+    return { error: 'SELLER_NOT_ALLOWED' };
+  }
+
+  const now = new Date().toISOString();
+  const item = { ...fields, status: 'active', createdAt: now, updatedAt: now };
+  const itemRef = await profileRef.collection('portfolio').add(item);
+  return { item: { id: itemRef.id, ...item } };
+}
+
 async function createListing(uid, fields) {
   const ref = db.collection('users').doc(uid);
   const now = new Date().toISOString();
@@ -504,6 +529,6 @@ async function cancelCustomerBooking(customerId, bookingId, reason) {
 }
 
 module.exports = {
-  getMyListing, createListing, updateListing, listBookings, changeBookingStatus,
+  getMyListing, getMyPortfolio, addPortfolioItem, createListing, updateListing, listBookings, changeBookingStatus,
   createCustomerBooking, listCustomerBookings, getBookingForViewer, cancelCustomerBooking
 };

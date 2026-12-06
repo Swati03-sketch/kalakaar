@@ -8,11 +8,13 @@ export default function ArtistCard({ artist }) {
       className="group block overflow-hidden rounded-2xl bg-white"
     >
       <div className="aspect-[4/3] overflow-hidden bg-[#EAE3D9]">
-        <img
-          src={artist.image}
-          alt={artist.name}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-        />
+        {artist.image ? (
+          <img
+            src={artist.image}
+            alt={artist.name}
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : <div className="h-full bg-gradient-to-br from-[#D8BFA4] to-[#A46A4E]" />}
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
@@ -30,7 +32,7 @@ export default function ArtistCard({ artist }) {
             <MapPin size={15} />
             {artist.location}
           </span>
-          <span className="font-medium">From ₹{artist.price.toLocaleString('en-IN')}</span>
+          <span className="font-medium">From ₹{Number(artist.price).toLocaleString('en-IN')}</span>
         </div>
       </div>
     </Link>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '../../firebase';
 import useAuth from '../../context/useAuth';
-import { artists } from '../../data/artists';
+import { getAuthenticatedProfile, registerUser } from '../../api/auth';
 
 const authPaths = {
   customer: {
@@ -17,6 +19,7 @@ const authPaths = {
 
 export default function AuthPage({ mode, audience }) {
   const [notice, setNotice] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const isSignup = mode === 'signup';
@@ -24,29 +27,37 @@ export default function AuthPage({ mode, audience }) {
   const audienceName = isArtist ? 'artist' : 'customer';
   const paths = authPaths[audience];
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get('email')).trim().toLowerCase();
-    const name = isSignup
-      ? String(formData.get('name')).trim()
-      : email.split('@')[0].replace(/[._-]/g, ' ');
-    const artist = isArtist
-      ? artists.find(item => item.name.toLowerCase() === name.toLowerCase())
-      : null;
-    const signedInUser = login({
-      name,
-      email,
-      audience,
-      artistId: artist?.id,
-      artistPrice: artist?.price,
-      isSignup
-    });
-    navigate(signedInUser.audience === 'artist' ? '/seller/dashboard' : '/profile');
+    const password = String(formData.get('password'));
+    const name = isSignup ? String(formData.get('name')).trim() : '';
+
+    setNotice('');
+    setIsSubmitting(true);
+    try {
+      if (isSignup) {
+        await createUserWithEmailAndPassword(auth, email, password);
+        await registerUser({
+          name,
+          accountType: isArtist ? 'seller' : 'customer'
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+
+      const signedInUser = login(await getAuthenticatedProfile());
+      navigate(signedInUser.audience === 'artist' ? '/seller/dashboard' : '/profile');
+    } catch (error) {
+      setNotice(error.message || 'Unable to create your account. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
-  if (user && !isArtist) {
-    return <Navigate to="/profile" replace />;
+  if (user) {
+    return <Navigate to={user.audience === 'artist' ? '/seller/dashboard' : '/profile'} replace />;
   }
 
   return (
@@ -139,7 +150,6 @@ export default function AuthPage({ mode, audience }) {
                 type="email"
                 autoComplete="email"
                 required
-                defaultValue={isArtist && !isSignup ? 'the-henna-studio@example.com' : undefined}
                 className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none transition focus:border-[#A46A4E]"
                 placeholder="you@example.com"
               />
@@ -154,7 +164,6 @@ export default function AuthPage({ mode, audience }) {
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
                 required
                 minLength={8}
-                defaultValue={isArtist && !isSignup ? 'password123' : undefined}
                 className="mt-2 w-full rounded-xl border border-[#EAE3D9] px-4 py-3 font-normal outline-none transition focus:border-[#A46A4E]"
                 placeholder="At least 8 characters"
               />
@@ -176,28 +185,24 @@ export default function AuthPage({ mode, audience }) {
               </div>
             )}
 
-            {isArtist && !isSignup ? (
+            {isSignup && (
               <p className="text-xs leading-5 text-gray-500">
-                Demo artist login: <span className="font-medium">the-henna-studio@example.com</span> /{' '}
-                <span className="font-medium">password123</span>. The password is not verified.
-              </p>
-            ) : (
-              <p className="text-xs leading-5 text-gray-500">
-                Demo mode: use any valid email and a password of at least 8 characters.
+                Your account will be securely created with your email and password.
               </p>
             )}
 
             {notice && (
-              <p role="status" className="rounded-lg bg-[#F7F3ED] p-3 text-sm text-gray-600">
+              <p role="alert" className="rounded-lg bg-[#F7F3ED] p-3 text-sm text-gray-600">
                 {notice}
               </p>
             )}
 
             <button
               type="submit"
+              disabled={isSubmitting}
               className="w-full rounded-xl border border-[#A46A4E] bg-transparent px-5 py-4 text-sm font-semibold text-[#A46A4E] transition-colors hover:bg-[#A46A4E] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A46A4E]"
             >
-              {isSignup ? 'Create account' : 'Log in'}
+              {isSubmitting ? 'Please wait...' : isSignup ? 'Create account' : 'Log in'}
             </button>
 
             <p className="text-center text-sm text-gray-500">

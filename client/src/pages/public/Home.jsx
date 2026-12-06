@@ -1,21 +1,40 @@
 
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search, MapPin, ArrowRight, Palette,
   Camera, Music2, Sparkles, PenTool
 } from 'lucide-react';
-import { artists } from '../../data/artists';
 import Navbar from '../../components/marketplace/Navbar';
+import { getArtists, getCategories } from '../../api/marketplace';
 
-const categories = [
-  { name: 'Mehendi Artists', icon: Sparkles },
-  { name: 'Tattoo Artists', icon: PenTool },
-  { name: 'Painters', icon: Palette },
-  { name: 'Photographers', icon: Camera },
-  { name: 'DJs & Music', icon: Music2 },
+const categoryIcons = [
+  { match: /henna|mehendi/i, icon: Sparkles },
+  { match: /tattoo|ink/i, icon: PenTool },
+  { match: /paint|canvas|sketch/i, icon: Palette },
+  { match: /photo/i, icon: Camera },
+  { match: /music|dj/i, icon: Music2 }
 ];
 
 export default function Home() {
+  const [categories, setCategories] = useState([]);
+  const [artists, setArtists] = useState([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getCategories(), getArtists({ page: 1, limit: 3, sort: 'popular' })])
+      .then(([categoryData, artistData]) => {
+        if (!active) return;
+        setCategories(categoryData);
+        setArtists(artistData.artists);
+      })
+      .catch(loadError => {
+        if (active) setError(loadError.message || 'Unable to load marketplace data.');
+      });
+    return () => { active = false; };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#F7F3ED] text-[#292621]">
       <Navbar />
@@ -93,17 +112,15 @@ export default function Home() {
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {categories.map((category) => {
-            const Icon = category.icon;
+            const Icon = categoryIcons.find(item => item.match.test(category.name))?.icon || Palette;
             return (
               <Link
-                to="/explore"
-                key={category.name}
+                to={`/explore?category=${encodeURIComponent(category.id)}`}
+                key={category.id}
                 className="border border-[#EAE3D9] rounded-2xl p-7 hover:bg-[#F7F3ED] transition"
               >
                 <Icon size={27} className="text-[#A46A4E] mb-6" />
-                <h3 className="font-medium text-sm">
-                  {category.name}
-                </h3>
+                <h3 className="font-medium text-sm">{category.name}</h3>
               </Link>
             );
           })}
@@ -124,6 +141,7 @@ export default function Home() {
           </p>
         </div>
 
+        {error && <p role="alert" className="mb-5 text-sm text-red-700">{error}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-7">
           {artists.slice(0, 3).map((artist) => (
             <Link

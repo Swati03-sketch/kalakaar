@@ -1,51 +1,43 @@
 import { useState } from 'react';
+import { signOut } from 'firebase/auth';
+import { auth } from '../firebase';
 import { AuthContext } from './AuthContext';
 
-const AUTH_STORAGE_KEY = 'kalakaar_mock_user';
-const ACCOUNTS_STORAGE_KEY = 'kalakaar_demo_accounts';
+const AUTH_STORAGE_KEY = 'kalakaar_user';
 
 function getStoredUser() {
   const storedUser = localStorage.getItem(AUTH_STORAGE_KEY);
   return storedUser ? JSON.parse(storedUser) : null;
 }
 
-function getStoredAccounts() {
-  const storedAccounts = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-  return storedAccounts ? JSON.parse(storedAccounts) : {};
-}
-
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(getStoredUser);
 
   function login(profile) {
-    const email = profile.email.trim().toLowerCase();
-    const accounts = getStoredAccounts();
-    const registeredAccount = profile.isSignup ? null : accounts[email];
-    const nextUser = registeredAccount ?? {
-      name: profile.name.trim(),
-      email,
-      audience: profile.audience,
-      artistId: profile.audience === 'artist' ? profile.artistId ?? null : null,
-      artistPrice: profile.audience === 'artist' ? profile.artistPrice ?? null : null
+    const nextUser = {
+      ...profile,
+      email: profile.email?.trim().toLowerCase() || '',
+      audience: profile.role === 'seller' ? 'artist' : 'customer'
     };
-
-    if (profile.isSignup) {
-      accounts[email] = nextUser;
-      localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
-    }
-
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
     setUser(nextUser);
     return nextUser;
   }
 
-  function logout() {
+  function updateProfile(profile) {
+    const nextUser = { ...user, ...profile };
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+    setUser(nextUser);
+  }
+
+  async function logout() {
+    await signOut(auth);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
