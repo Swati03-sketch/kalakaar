@@ -17,10 +17,10 @@ function roleMiddleware(...allowedRoles) {
         return res.status(403).json({ success: false, message: 'You do not have permission to access this resource' });
       }
 
-      if (profile.status !== 'active') {
-        const message = profile.role === 'seller'
-          ? `Seller account is ${profile.status || 'not active'}; approval is required`
-          : 'User account is not active';
+      if (profile.isDeleted || profile.status !== 'active') {
+        const message = profile.role === 'seller' && profile.status === 'pending'
+          ? 'Seller account is pending approval'
+          : `User account is ${profile.status || 'inactive'}`;
         return res.status(403).json({ success: false, message });
       }
 

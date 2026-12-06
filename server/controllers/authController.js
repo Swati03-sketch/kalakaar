@@ -1,4 +1,5 @@
 const { db } = require('../config/firebase');
+const userService = require('../services/userService');
 
 async function registerUser(req, res, next) {
   const body = req.body || {};
@@ -37,9 +38,14 @@ async function registerUser(req, res, next) {
       transaction.create(userRef, {
         uid,
         name,
+        nameLower: name.toLocaleLowerCase(),
         email,
+        emailLower: email.toLocaleLowerCase(),
+        phone: '',
+        profileImage: '',
         role,
         status,
+        isDeleted: false,
         createdAt: now,
         updatedAt: now
       });
@@ -71,22 +77,17 @@ async function registerUser(req, res, next) {
 
 async function getCurrentUser(req, res, next) {
   try {
-    const userSnapshot = await db.collection('users').doc(req.user.uid).get();
-    if (!userSnapshot.exists) {
+    const profile = await userService.getUser(req.user.uid);
+    if (!profile) {
       return res.status(404).json({ success: false, message: 'User profile not found; complete registration first' });
     }
-
-    const profile = userSnapshot.data();
+    if (profile.isDeleted || profile.status === 'disabled' || profile.status === 'suspended') {
+      return res.status(403).json({ success: false, message: 'This account is disabled or suspended' });
+    }
     return res.status(200).json({
       success: true,
       message: 'User profile retrieved successfully',
-      data: {
-        uid: req.user.uid,
-        name: profile.name,
-        email: profile.email,
-        role: profile.role,
-        status: profile.status
-      }
+      data: profile
     });
   } catch (error) {
     return next(error);
