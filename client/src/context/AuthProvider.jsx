@@ -7,7 +7,14 @@ const AUTH_STORAGE_KEY = 'kalakaar_user';
 
 function getStoredUser() {
   const storedUser = localStorage.getItem(AUTH_STORAGE_KEY);
-  return storedUser ? JSON.parse(storedUser) : null;
+  if (!storedUser) return null;
+
+  const user = JSON.parse(storedUser);
+  if (!user || typeof user !== 'object' || Array.isArray(user)) return null;
+
+  if (user.role === 'seller') return { ...user, audience: 'artist' };
+  if (user.role === 'customer') return { ...user, audience: 'customer' };
+  return user;
 }
 
 export default function AuthProvider({ children }) {
